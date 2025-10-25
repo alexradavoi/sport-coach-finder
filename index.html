@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sport Coach Finder</title>
+    <style>
+        :root {
+            --color-primary: #2563eb;
+            --color-primary-hover: #1d4ed8;
+            --color-secondary: #10b981;
+            --color-background: #f8fafc;
+            --color-surface: #ffffff;
+            --color-text: #1e293b;
+            --color-text-light: #64748b;
+            --color-border: #e2e8f0;
+            --color-warning: #f59e0b;
+            --spacing: 16px;
+            --radius: 12px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--color-surface);
+            min-height: 100vh;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Header */
+        .header {
+            background: var(--color-primary);
+            color: white;
+            padding: var(--spacing);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            overflow-x: auto;
+        }
+
+        .nav-item {
+            flex: 1;
+            padding: 14px;
+            text-align: center;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-text-light);
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .nav-item.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        /* Content */
+        .content {
+            padding: var(--spacing);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Profile Type Selector */
+        .profile-type-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .profile-type-card {
+            flex: 1;
+            padding: 20px;
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--color-surface);
+        }
+
+        .profile-type-card:hover {
+            border-color: var(--color-primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .profile-type-card.selected {
+            border-color: var(--color-primary);
+            background: #eff6ff;
+        }
+
+        .profile-type-card .icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .profile-type-card h3 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .profile-type-card p {
+            font-size: 12px;
+            color: var(--color-text-light);
+        }
+
+        /* Search Bar */
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            font-size: 15px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .filter-btn {
+            padding: 12px 16px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* Sport Tags */
+        .sport-tags {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+        }
+
+        .sport-tag {
+            padding: 8px 16px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .sport-tag.active {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        /* Profile Cards */
+        .profile-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+        }
+
+        .profile-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .profile-header {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .profile-location {
+            font-size: 13px;
+            color: var(--color-text-light);
+            margin-bottom: 4px;
+        }
+
+        .profile-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #fef3c7;
+            color: #92400e;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .profile-badge.coach {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .profile-sports {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .profile-sport {
+            padding: 4px 10px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .profile-description {
+            font-size: 14px;
+            color: var(--color-text);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .profile-stat {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--color-text-light);
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+        }
+
+        .btn-secondary:hover {
+            background: #f8fafc;
+        }
+
+        /* Profile Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--color-text);
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            padding: 8px 14px;
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .checkbox-label input {
+            margin-right: 6px;
+        }
+
+        .checkbox-label:has(input:checked) {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        /* Messages */
+        .message-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message-card {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .message-card:hover {
+            background: #f8fafc;
+        }
+
+        .message-card.unread {
+            background: #eff6ff;
+        }
+
+        .message-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            flex: 1;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .message-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: var(--color-text-light);
+        }
+
+        .message-preview {
+            font-size: 14px;
+            color: var(--color-text-light);
+        }
+
+        .message-card.unread .message-preview {
+            font-weight: 500;
+            color: var(--color-text);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            color: var(--color-text-light);
+        }
+
+        /* Success Message */
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* Rating Stars */
+        .rating {
+            display: flex;
+            gap: 2px;
+        }
+
+        .star {
+            color: #fbbf24;
+            font-size: 14px;
+        }
+
+        .star.empty {
+            color: #d1d5db;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏃 Sport Coach Finder</h1>
+            <p>Find experienced coaches & training partners</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav">
+            <button class="nav-item active" data-screen="search">Search</button>
+            <button class="nav-item" data-screen="messages">Messages</button>
+            <button class="nav-item" data-screen="profile">My Profile</button>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Search Screen -->
+            <div class="screen active" id="search">
+                <!-- Profile Type Selector -->
+                <div class="profile-type-selector">
+                    <div class="profile-type-card selected" data-type="trainee">
+                        <div class="icon">🎯</div>
+                        <h3>Find a Coach</h3>
+                        <p>Looking to learn</p>
+                    </div>
+                    <div class="profile-type-card" data-type="coach">
+                        <div class="icon">⭐</div>
+                        <h3>Find Students</h3>
+                        <p>Ready to teach</p>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search by location, name, or sport...">
+                    <button class="filter-btn">⚙️</button>
+                </div>
+
+                <!-- Sport Tags -->
+                <div class="sport-tags">
+                    <div class="sport-tag active">All Sports</div>
+                    <div class="sport-tag">🏃 Trail Running</div>
+                    <div class="sport-tag">🚴 Cycling</div>
+                    <div class="sport-tag">🎾 Tennis</div>
+                    <div class="sport-tag">⚽ Football</div>
+                    <div class="sport-tag">🏊 Swimming</div>
+                </div>
+
+                <!-- Profile Cards -->
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar">SA</div>
+                        <div class="profile-info">
+                            <div class="profile-name">Sophie Anderson</div>
+                            <div class="profile-location">📍 Luxembourg City, 2.3 km away</div>
+                            <span class="profile-badge coach">Experienced Coach</span>
+                        </div>
+                    </div>
+                    <div class="profile-sports">
+                        <span class="profile-sport">🏃 Trail Running</span>
+                        <span class="profile-sport">🚴 Mountain Biking</span>
+                    </div>
+                    <div class="profile-description">
+                        Professional trail runner with 8+ years experience. Competed in UTMB and multiple ultra races. Specialized in technique improvement and endurance training.
+                    </div>
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <div class="rating">
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                            </div>
+                            <span>5.0 (12 reviews)</span>
+                        </div>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="profile-stat">💼 €45-60/session</div>
+                        <div class="profile-stat">⏰ Available weekends</div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="btn btn-primary" onclick="showMessage('Sophie')">Contact</button>
+                        <button class="btn btn-secondary" onclick="alert('View full profile')">View Profile</button>
+                    </div>
+                </div>
+
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">MK</div>
+                        <div class="profile-info">
+                            <div class="profile-name">Michael Klein</div>
+                            <div class="profile-location">📍 Esch-sur-Alzette, 5.1 km away</div>
+                            <span class="profile-badge coach">Certified Coach</span>
+                        </div>
+                    </div>
+                    <div class="profile-sports">
+                        <span class="profile-sport">🎾 Tennis</span>
+                        <span class="profile-sport">🏸 Badminton</span>
+                    </div>
+                    <div class="profile-description">
+                        ITF certified tennis coach, 15 years teaching experience. Worked with players of all levels. Focus on technique, strategy, and mental game.
+                    </div>
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <div class="rating">
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                                <span class="star empty">★</span>
+                            </div>
+                            <span>4.8 (24 reviews)</span>
+                        </div>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="profile-stat">💼 €50-70/session</div>
+                        <div class="profile-stat">⏰ Flexible schedule</div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="btn btn-primary" onclick="showMessage('Michael')">Contact</button>
+                        <button class="btn btn-secondary" onclick="alert('View full profile')">View Profile</button>
+                    </div>
+                </div>
+
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">LM</div>
+                        <div class="profile-info">
+                            <div class="profile-name">Laura Martinez</div>
+                            <div class="profile-location">📍 Luxembourg City, 1.8 km away</div>
+                            <span class="profile-badge">Training Partner</span>
+                        </div>
+                    </div>
+                    <div class="profile-sports">
+                        <span class="profile-sport">🚴 Road Cycling</span>
+                    </div>
+                    <div class="profile-description">
+                        Experienced cyclist looking for training partners for weekend rides. Average pace 28-32 km/h. Let's explore Luxembourg's beautiful cycling routes together!
+                    </div>
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <div class="rating">
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                            </div>
+                            <span>5.0 (8 reviews)</span>
+                        </div>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="profile-stat">💼 Free (peer training)</div>
+                        <div class="profile-stat">⏰ Saturday mornings</div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="btn btn-primary" onclick="showMessage('Laura')">Contact</button>
+                        <button class="btn btn-secondary" onclick="alert('View full profile')">View Profile</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages Screen -->
+            <div class="screen" id="messages">
+                <div class="message-list">
+                    <div class="message-card unread">
+                        <div class="message-avatar">SA</div>
+                        <div class="message-content">
+                            <div class="message-header">
+                                <span class="message-name">Sophie Anderson</span>
+                                <span class="message-time">2h ago</span>
+                            </div>
+                            <div class="message-preview">Great! How about Saturday morning at 8am for our first trail session?</div>
+                        </div>
+                    </div>
+                    <div class="message-card">
+                        <div class="message-avatar" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">MK</div>
+                        <div class="message-content">
+                            <div class="message-header">
+                                <span class="message-name">Michael Klein</span>
+                                <span class="message-time">1d ago</span>
+                            </div>
+                            <div class="message-preview">Thanks for your interest! I have slots available on Tuesday...</div>
+                        </div>
+                    </div>
+                    <div class="message-card">
+                        <div class="message-avatar" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">LM</div>
+                        <div class="message-content">
+                            <div class="message-header">
+                                <span class="message-name">Laura Martinez</span>
+                                <span class="message-time">3d ago</span>
+                            </div>
+                            <div class="message-preview">Perfect! See you at the meeting point on Saturday 🚴</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Screen -->
+            <div class="screen" id="profile">
+                <div class="success-message" id="successMessage">
+                    ✓ Profile saved successfully!
+                </div>
+
+                <h2 style="margin-bottom: 20px; font-size: 22px;">Create Your Profile</h2>
+
+                <div class="form-group">
+                    <label class="form-label">I am looking to:</label>
+                    <div class="profile-type-selector">
+                        <div class="profile-type-card selected" id="profileTypeTrainee">
+                            <div class="icon">🎯</div>
+                            <h3>Learn & Improve</h3>
+                            <p>Find a coach</p>
+                        </div>
+                        <div class="profile-type-card" id="profileTypeCoach">
+                            <div class="icon">⭐</div>
+                            <h3>Teach & Share</h3>
+                            <p>Offer coaching</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" placeholder="Enter your name">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <input type="text" class="form-input" placeholder="City or region">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Sports I'm interested in:</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox"> 🏃 Trail Running
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> 🏃 Road Running
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> 🚴 Road Cycling
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> 🚵 Mountain Biking
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> 🎾 Tennis
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> 🏸 Badminton
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> 🏊 Swimming
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> ⚽ Football
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Experience Level</label>
+                    <select class="form-select">
+                        <option>Beginner - Just starting out</option>
+                        <option>Intermediate - 1-3 years experience</option>
+                        <option>Advanced - 3-5 years experience</option>
+                        <option>Expert - 5+ years, competed professionally</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">About Me</label>
+                    <textarea class="form-textarea" placeholder="Tell others about your experience, goals, or coaching philosophy..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Availability</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Weekday mornings
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Weekday evenings
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Weekends
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Flexible
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group" id="pricingGroup" style="display: none;">
+                    <label class="form-label">Session Price Range (€/hour)</label>
+                    <input type="text" class="form-input" placeholder="e.g., 40-60">
+                </div>
+
+                <button class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 16px;" onclick="saveProfile()">
+                    Save Profile
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const targetScreen = this.dataset.screen;
+                
+                // Update nav
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Update screens
+                document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+                document.getElementById(targetScreen).classList.add('active');
+            });
+        });
+
+        // Profile type toggle on search screen
+        document.querySelectorAll('.profile-type-selector .profile-type-card').forEach(card => {
+            card.addEventListener('click', function() {
+                // Only for search screen cards
+                if (this.closest('#search')) {
+                    document.querySelectorAll('#search .profile-type-card').forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    const type = this.dataset.type;
+                    // In real app, this would filter results
+                    console.log('Searching for:', type);
+                }
+            });
+        });
+
+        // Profile type toggle on profile screen
+        document.getElementById('profileTypeTrainee').addEventListener('click', function() {
+            document.getElementById('profileTypeTrainee').classList.add('selected');
+            document.getElementById('profileTypeCoach').classList.remove('selected');
+            document.getElementById('pricingGroup').style.display = 'none';
+        });
+
+        document.getElementById('profileTypeCoach').addEventListener('click', function() {
+            document.getElementById('profileTypeCoach').classList.add('selected');
+            document.getElementById('profileTypeTrainee').classList.remove('selected');
+            document.getElementById('pricingGroup').style.display = 'block';
+        });
+
+        // Sport tags filter
+        document.querySelectorAll('.sport-tag').forEach(tag => {
+            tag.addEventListener('click', function() {
+                document.querySelectorAll('.sport-tag').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Save profile
+        function saveProfile() {
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.add('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        // Show message (simulate contact)
+        function showMessage(name) {
+            alert(`Message sent to ${name}! In the full app, this would open the messaging interface.`);
+            
+            // Switch to messages tab
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.querySelector('[data-screen="messages"]').classList.add('active');
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById('messages').classList.add('active');
+        }
+
+        // Checkbox label styling
+        document.querySelectorAll('.checkbox-label input').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                // Styling is handled by CSS :has() selector
+            });
+        });
+    </script>
+</body>
+</html>
